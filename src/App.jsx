@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import products from './data/products.json'
 import initialCart from './data/cart.json'
 import { summarize } from './lib/format.js'
@@ -16,6 +17,7 @@ function seedCart() {
 }
 
 export default function App() {
+  const navigate = useNavigate()
   const [cart, setCart] = useState(seedCart)
   const [placed, setPlaced] = useState(null)
   const [orderSeq, setOrderSeq] = useState(1)
@@ -56,11 +58,13 @@ export default function App() {
     })
     setOrderSeq((n) => n + 1)
     setCart({})
+    navigate('/summary')
   }
 
   function newOrder() {
     setPlaced(null)
     setCart(seedCart())
+    navigate('/')
   }
 
   return (
@@ -72,24 +76,40 @@ export default function App() {
         </p>
       </header>
 
-      {placed ? (
-        <OrderSummary order={placed} onNewOrder={newOrder} />
-      ) : (
-        <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-[1fr_360px]">
-          <main className="px-6 py-6">
-            <ProductList products={products} onAdd={addToCart} />
-          </main>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-[1fr_360px]">
+              <main className="px-6 py-6">
+                <ProductList products={products} onAdd={addToCart} />
+              </main>
 
-          <div className="lg:sticky lg:top-0 lg:h-screen">
-            <Cart
-              summary={summary}
-              onSetQty={setQty}
-              onRemove={removeFromCart}
-              onCheckout={checkout}
-            />
-          </div>
-        </div>
-      )}
+              <div className="lg:sticky lg:top-0 lg:h-screen">
+                <Cart
+                  summary={summary}
+                  onSetQty={setQty}
+                  onRemove={removeFromCart}
+                  onCheckout={checkout}
+                />
+              </div>
+            </div>
+          }
+        />
+        <Route
+          path="/summary"
+          element={
+            // No order in memory (e.g. a direct hit or reload of /summary) —
+            // there's nothing to show, so bounce back to the shop.
+            placed ? (
+              <OrderSummary order={placed} onNewOrder={newOrder} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </div>
   )
 }
