@@ -1,0 +1,58 @@
+[
+  {
+    "id": "p-001",
+    "name": "Graphite Notebook",
+    "sku": "NB-GRA-01",
+    "description": "A5 dot-grid, 160 pages, soft cover.",
+    "price": 12.0
+  },
+  {
+    "id": "p-002",
+    "name": "Ballpoint Pen (3-pack)",
+    "sku": "PN-BLK-03",
+    "description": "0.7mm black ink, retractable.",
+    "price": 6.5
+  },
+  {
+    "id": "p-003",
+    "name": "Desk Organizer",
+    "sku": "DK-ORG-01",
+    "description": "Steel mesh, 5 compartments.",
+    "price": 24.0
+  },
+  {
+    "id": "p-004",
+    "name": "Sticky Notes (500ct)",
+    "sku": "ST-YEL-05",
+    "description": "3x3in, gray pad, re-stick adhesive.",
+    "price": 4.25
+  },
+  {
+    "id": "p-005",
+    "name": "USB-C Cable 2m",
+    "sku": "CB-USBC-2M",
+    "description": "Braided, 100W, data + charge.",
+    "price": 15.0
+  },
+  {
+    "id": "p-006",
+    "name": "Laptop Sleeve 14in",
+    "sku": "SL-14-GRY",
+    "description": "Felt exterior, padded interior.",
+    "price": 29.0
+  },
+  {
+    "id": "p-007",
+    "name": "Wireless Mouse",
+    "sku": "MS-WL-01",
+    "description": "2.4GHz, silent click, ambidextrous.",
+    "price": 19.5
+  },
+  {
+    "id": "p-008",
+    "name": "Insulated Bottle 500ml",
+    "sku": "BT-INS-500",
+    "description": "Double-wall steel, matte finish.",
+    "price": 22.0
+  }
+]
