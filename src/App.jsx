@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import products from './data/products.json'
 import initialCart from './data/cart.json'
-import { summarize, money } from './lib/format.js'
+import { summarize } from './lib/format.js'
 import ProductList from './components/ProductList.jsx'
 import Cart from './components/Cart.jsx'
+import OrderSummary from './components/OrderSummary.jsx'
 
 // Seed the { [id]: qty } map from the fake cart data.
 function seedCart() {
@@ -17,12 +18,12 @@ function seedCart() {
 export default function App() {
   const [cart, setCart] = useState(seedCart)
   const [placed, setPlaced] = useState(null)
+  const [orderSeq, setOrderSeq] = useState(1)
 
   const summary = useMemo(() => summarize(cart, products), [cart])
 
   function addToCart(id, qty) {
     setCart((prev) => ({ ...prev, [id]: (prev[id] || 0) + qty }))
-    setPlaced(null)
   }
 
   function setQty(id, qty) {
@@ -45,8 +46,21 @@ export default function App() {
   }
 
   function checkout() {
-    setPlaced({ total: summary.total, count: summary.lines.length })
+    if (summary.lines.length === 0) return
+    // Freeze the current summary into an immutable order snapshot so the
+    // summary page keeps rendering it after the cart is cleared.
+    setPlaced({
+      ...summary,
+      orderId: `ORD-${String(orderSeq).padStart(4, '0')}`,
+      placedAt: new Date().toLocaleString(),
+    })
+    setOrderSeq((n) => n + 1)
     setCart({})
+  }
+
+  function newOrder() {
+    setPlaced(null)
+    setCart(seedCart())
   }
 
   return (
@@ -58,27 +72,24 @@ export default function App() {
         </p>
       </header>
 
-      <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-[1fr_360px]">
-        <main className="px-6 py-6">
-          {placed && (
-            <div className="mb-6 rounded border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-700">
-              Order placed — {placed.count} item{placed.count === 1 ? '' : 's'} for{' '}
-              <span className="font-mono font-semibold">{money(placed.total)}</span>.
-              This is a prototype; nothing was charged.
-            </div>
-          )}
-          <ProductList products={products} onAdd={addToCart} />
-        </main>
+      {placed ? (
+        <OrderSummary order={placed} onNewOrder={newOrder} />
+      ) : (
+        <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-[1fr_360px]">
+          <main className="px-6 py-6">
+            <ProductList products={products} onAdd={addToCart} />
+          </main>
 
-        <div className="lg:sticky lg:top-0 lg:h-screen">
-          <Cart
-            summary={summary}
-            onSetQty={setQty}
-            onRemove={removeFromCart}
-            onCheckout={checkout}
-          />
+          <div className="lg:sticky lg:top-0 lg:h-screen">
+            <Cart
+              summary={summary}
+              onSetQty={setQty}
+              onRemove={removeFromCart}
+              onCheckout={checkout}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
